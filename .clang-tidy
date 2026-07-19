@@ -1,0 +1,12 @@
+Checks: >
+  -*,
+  bugprone-branch-clone,
+  bugprone-narrowing-conversions,
+  bugprone-suspicious-semicolon,
+  bugprone-unused-return-value,
+  performance-for-range-copy,
+  performance-unnecessary-copy-initialization,
+  portability-restrict-system-includes,
+  readability-container-size-empty
+WarningsAsErrors: '*'
+HeaderFilterRegex: 'include/mst/.*'

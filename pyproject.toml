@@ -1,0 +1,13 @@
+[project]
+name = "multi-sensor-tracking-sil-tools"
+version = "1.0.0"
+requires-python = ">=3.10"
+description = "Python reference, scenario generation, and evaluation tools for the C++ tracking harness"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0,<10"]
+
+[tool.pytest.ini_options]
+testpaths = ["python_tests"]
+addopts = "-q"
+
