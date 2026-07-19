@@ -1,5 +1,6 @@
 #include "mst/multi_object_tracker.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 
@@ -103,13 +104,9 @@ OutputBuffer MultiObjectTracker::outputs() const noexcept {
 }
 
 std::size_t MultiObjectTracker::active_track_count() const noexcept {
-  std::size_t count = 0U;
-  for (const auto& track : tracks_) {
-    if (track.active()) {
-      ++count;
-    }
-  }
-  return count;
+  return static_cast<std::size_t>(
+      std::count_if(tracks_.begin(), tracks_.end(),
+                    [](const KalmanTrack& track) { return track.active(); }));
 }
 
 std::size_t MultiObjectTracker::best_association(
@@ -140,4 +137,3 @@ std::size_t MultiObjectTracker::first_free_slot() const noexcept {
 }
 
 }  // namespace mst
-

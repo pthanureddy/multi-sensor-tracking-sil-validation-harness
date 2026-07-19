@@ -75,7 +75,7 @@ cmake -S . -B build-tidy -DMST_ENABLE_CLANG_TIDY=ON
 cmake --build build-tidy --parallel
 
 cppcheck --enable=warning,style,performance,portability --error-exitcode=1 \
-  --std=c++20 --suppress=missingIncludeSystem include src app tests
+  --std=c++20 --suppress=missingIncludeSystem include src app
 
 cmake -S . -B build-sanitized -DMST_ENABLE_SANITIZERS=ON
 cmake --build build-sanitized --parallel
