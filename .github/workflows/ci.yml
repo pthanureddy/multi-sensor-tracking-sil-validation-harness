@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        compiler:
+          - { cc: gcc, cxx: g++ }
+          - { cc: clang, cxx: clang++ }
+    env:
+      CC: ${{ matrix.compiler.cc }}
+      CXX: ${{ matrix.compiler.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python test dependency
+        run: python -m pip install -e ".[dev]"
+      - name: Configure
+        run: cmake -S . -B build -DMST_WARNINGS_AS_ERRORS=ON
+      - name: Build
+        run: cmake --build build --parallel
+      - name: C++ and SIL tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Python tests
+        run: python -m pytest
+
+  quality-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-tidy cppcheck
+          python -m pip install -e ".[dev]"
+      - name: Build with clang-tidy
+        env:
+          CC: clang
+          CXX: clang++
+        run: |
+          cmake -S . -B build-tidy -DMST_ENABLE_CLANG_TIDY=ON -DMST_WARNINGS_AS_ERRORS=ON
+          cmake --build build-tidy --parallel
+      - name: Run cppcheck
+        run: >-
+          cppcheck --enable=warning,style,performance,portability
+          --error-exitcode=1 --std=c++20 --suppress=missingIncludeSystem
+          include src app tests
+      - name: Sanitizer configure
+        env:
+          CC: clang
+          CXX: clang++
+        run: cmake -S . -B build-sanitized -DMST_ENABLE_SANITIZERS=ON -DMST_WARNINGS_AS_ERRORS=ON
+      - name: Sanitizer build
+        run: cmake --build build-sanitized --parallel
+      - name: Sanitizer tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ctest --test-dir build-sanitized --output-on-failure
+
