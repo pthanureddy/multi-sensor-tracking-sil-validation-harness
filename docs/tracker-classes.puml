@@ -1,0 +1,52 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class MultiObjectTracker {
+  - tracks: array<KalmanTrack, 16>
+  - config: TrackerConfig
+  + process_frame(timestamp, measurements): ProcessResult
+  + outputs(): OutputBuffer
+}
+
+class KalmanTrack {
+  - x_axis: AxisKalmanFilter
+  - y_axis: AxisKalmanFilter
+  - timestamp_ms: uint64
+  - missed_frames: uint32
+  + predict_to(timestamp, acceleration_variance): Status
+  + update(measurement)
+}
+
+class AxisKalmanFilter {
+  - position: double
+  - velocity: double
+  - covariance: 2x2 double
+  + predict(delta_seconds, acceleration_variance)
+  + update_position(measurement, variance)
+  + update_velocity(measurement, variance)
+}
+
+class RadarAdapter <<component>> {
+  + to_cartesian(radar): ConversionResult
+  + to_cartesian(camera): ConversionResult
+}
+
+class TrackerCLI <<boundary>>
+class PythonSILGenerator <<tool>>
+class PythonEvaluator <<tool>>
+
+MultiObjectTracker "1" *-- "16" KalmanTrack
+KalmanTrack "1" *-- "2" AxisKalmanFilter
+RadarAdapter --> MultiObjectTracker : CartesianMeasurement
+TrackerCLI --> RadarAdapter
+TrackerCLI --> MultiObjectTracker
+PythonSILGenerator --> TrackerCLI : measurements.csv
+TrackerCLI --> PythonEvaluator : tracks.csv
+PythonSILGenerator --> PythonEvaluator : ground_truth.csv
+
+note bottom of MultiObjectTracker
+Core capacity and work are bounded.
+CLI file parsing is outside the core path.
+end note
+@enduml
+

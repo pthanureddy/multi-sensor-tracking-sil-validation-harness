@@ -17,6 +17,8 @@ Radar polar adapter/        |                          |
 
 ## Components
 
+The repository also includes a reviewable [PlantUML class view](tracker-classes.puml) covering ownership and data flow between the core, adapters, CLI, and Python SIL tools.
+
 ### Sensor adapters
 
 The camera adapter validates Cartesian position. The radar adapter validates range, azimuth, radial velocity, and variances, then applies `cos`/`sin` conversion. Radar velocity components are a radial projection; this is a documented simplification, not a full nonlinear radar observation model.
@@ -43,4 +45,3 @@ The CLI performs allocation-capable file parsing outside the core tracking path,
 - Fixed capacities make core workload limits visible and testable.
 - Ground truth is never passed to the C++ tracker.
 - Sensor events must be ordered by timestamp; buffering and out-of-order reconciliation are outside scope.
-

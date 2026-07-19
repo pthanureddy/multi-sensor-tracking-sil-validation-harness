@@ -28,7 +28,7 @@ Python scenario generator -> camera/radar CSV -> C++ tracker -> track CSV
           +--------------- ground truth -----------------+-> Python evaluator
 ```
 
-See [architecture](docs/architecture.md), [requirements](docs/requirements.md), and [traceability](docs/traceability.md).
+See [architecture](docs/architecture.md), [PlantUML class view](docs/tracker-classes.puml), [requirements](docs/requirements.md), and [traceability](docs/traceability.md).
 
 ## Build and verify
 
