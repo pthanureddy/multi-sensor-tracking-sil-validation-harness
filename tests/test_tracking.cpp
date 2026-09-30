@@ -8,7 +8,7 @@
 
 #include "mst/kalman_track.hpp"
 #include "mst/multi_object_tracker.hpp"
-#include "mst/radar_adapter.hpp"
+#include "mst/sensor_adapter.hpp"
 #include "mst/types.hpp"
 
 namespace {
@@ -30,7 +30,22 @@ constexpr double kPi = 3.14159265358979323846;
       .measurement;
 }
 
-TEST(RadarAdapter, ConvertsPolarPositionAndRadialVelocity) {
+[[nodiscard]] mst::CartesianMeasurement lidar(const std::uint64_t timestamp,
+                                              const double range,
+                                              const double angle) {
+  return mst::to_cartesian(
+             mst::LidarMeasurement{timestamp, range, angle, 0.09})
+      .measurement;
+}
+
+[[nodiscard]] mst::CartesianMeasurement ultrasonic(
+    const std::uint64_t timestamp, const double range, const double angle) {
+  return mst::to_cartesian(
+             mst::UltrasonicMeasurement{timestamp, range, angle, 0.36})
+      .measurement;
+}
+
+TEST(SensorAdapter, ConvertsRadarPositionAndRadialVelocity) {
   const auto result = mst::to_cartesian(
       mst::RadarMeasurement{100U, 10.0, kPi / 2.0, 4.0, 0.25, 0.16});
   ASSERT_EQ(result.status, mst::Status::ok);
@@ -40,13 +55,33 @@ TEST(RadarAdapter, ConvertsPolarPositionAndRadialVelocity) {
   EXPECT_NEAR(result.measurement.vy_mps, 4.0, 1.0e-9);
 }
 
-TEST(RadarAdapter, RejectsNegativeRange) {
+TEST(SensorAdapter, RejectsNegativeRadarRange) {
   const auto result = mst::to_cartesian(
       mst::RadarMeasurement{0U, -1.0, 0.0, 0.0, 1.0, 1.0});
   EXPECT_EQ(result.status, mst::Status::invalid_measurement);
 }
 
-TEST(RadarAdapter, RejectsNonFiniteCameraInput) {
+TEST(SensorAdapter, ConvertsLidarPolarPosition) {
+  const auto result = mst::to_cartesian(
+      mst::LidarMeasurement{100U, 12.0, kPi / 2.0, 0.09});
+  ASSERT_EQ(result.status, mst::Status::ok);
+  EXPECT_EQ(result.measurement.sensor, mst::SensorType::lidar);
+  EXPECT_NEAR(result.measurement.x_m, 0.0, 1.0e-9);
+  EXPECT_NEAR(result.measurement.y_m, 12.0, 1.0e-9);
+  EXPECT_FALSE(result.measurement.has_velocity);
+}
+
+TEST(SensorAdapter, ConvertsUltrasonicRangeAlongMountingAngle) {
+  const auto result = mst::to_cartesian(
+      mst::UltrasonicMeasurement{200U, 3.0, kPi, 0.36});
+  ASSERT_EQ(result.status, mst::Status::ok);
+  EXPECT_EQ(result.measurement.sensor, mst::SensorType::ultrasonic);
+  EXPECT_NEAR(result.measurement.x_m, -3.0, 1.0e-9);
+  EXPECT_NEAR(result.measurement.y_m, 0.0, 1.0e-9);
+  EXPECT_FALSE(result.measurement.has_velocity);
+}
+
+TEST(SensorAdapter, RejectsNonFiniteCameraInput) {
   const auto result = mst::to_cartesian(mst::CameraMeasurement{
       0U, std::numeric_limits<double>::quiet_NaN(), 2.0, 1.0});
   EXPECT_EQ(result.status, mst::Status::invalid_measurement);
@@ -107,6 +142,16 @@ TEST(MultiObjectTracker, AssociatesCameraAndRadarToOneTrack) {
   const std::array measurements{radar(0U, 10.0, 0.0, 2.0), camera(0U, 10.2, 0.1)};
   const auto result = tracker.process_frame(0U, measurements);
   EXPECT_EQ(result.accepted_measurements, 2U);
+  EXPECT_EQ(tracker.active_track_count(), 1U);
+}
+
+TEST(MultiObjectTracker, AssociatesFourSensorTypesToOneTrack) {
+  mst::MultiObjectTracker tracker{};
+  const std::array measurements{
+      radar(0U, 10.0, 0.0, 2.0), camera(0U, 10.2, 0.1),
+      lidar(0U, 10.1, 0.01), ultrasonic(0U, 9.9, 0.0)};
+  const auto result = tracker.process_frame(0U, measurements);
+  EXPECT_EQ(result.accepted_measurements, 4U);
   EXPECT_EQ(tracker.active_track_count(), 1U);
 }
 

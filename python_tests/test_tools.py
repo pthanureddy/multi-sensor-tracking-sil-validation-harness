@@ -40,8 +40,13 @@ def test_generator_writes_expected_scenario_size(tmp_path: Path) -> None:
     with truth_path.open(newline="", encoding="utf-8") as handle:
         truth_rows = list(csv.DictReader(handle))
     assert len(truth_rows) == 8
-    assert len(measurement_rows) == 12
-    assert {row["sensor"] for row in measurement_rows} == {"camera", "radar"}
+    assert len(measurement_rows) == 22
+    assert {row["sensor"] for row in measurement_rows} == {
+        "camera",
+        "radar",
+        "lidar",
+        "ultrasonic",
+    }
 
 
 def test_evaluator_reports_perfect_tracks(tmp_path: Path) -> None:

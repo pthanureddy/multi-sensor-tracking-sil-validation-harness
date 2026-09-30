@@ -1,4 +1,4 @@
-"""Generate deterministic camera/radar measurements and independent ground truth."""
+"""Generate deterministic camera/radar/lidar/ultrasonic data and truth."""
 
 from __future__ import annotations
 
@@ -57,11 +57,40 @@ def generate(output_dir: Path, frames: int = 40, seed: int = 20260720) -> tuple[
                     ]
                 )
 
+                noisy_lidar_range = math.hypot(x, y) + random_source.gauss(0.0, 0.10)
+                noisy_lidar_azimuth = math.atan2(y, x) + random_source.gauss(0.0, 0.0015)
+                measurements.writerow(
+                    [
+                        timestamp_ms,
+                        "lidar",
+                        f"{noisy_lidar_range:.9f}",
+                        f"{noisy_lidar_azimuth:.9f}",
+                        0.0,
+                        0.04,
+                        1.0,
+                    ]
+                )
+
                 if frame % 2 == 0:
                     camera_x = x + random_source.gauss(0.0, 0.30)
                     camera_y = y + random_source.gauss(0.0, 0.30)
                     measurements.writerow(
                         [timestamp_ms, "camera", f"{camera_x:.9f}", f"{camera_y:.9f}", 0.0, 0.16, 1.0]
+                    )
+
+                if frame % 4 == 0:
+                    ultrasonic_range = math.hypot(x, y) + random_source.gauss(0.0, 0.35)
+                    mounting_azimuth = math.atan2(y, x)
+                    measurements.writerow(
+                        [
+                            timestamp_ms,
+                            "ultrasonic",
+                            f"{ultrasonic_range:.9f}",
+                            f"{mounting_azimuth:.9f}",
+                            0.0,
+                            0.36,
+                            1.0,
+                        ]
                     )
     return measurements_path, truth_path
 

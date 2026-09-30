@@ -13,7 +13,7 @@
 #include <vector>
 
 #include "mst/multi_object_tracker.hpp"
-#include "mst/radar_adapter.hpp"
+#include "mst/sensor_adapter.hpp"
 #include "mst/types.hpp"
 
 namespace {
@@ -69,6 +69,14 @@ struct Arguments {
     return mst::to_cartesian(mst::RadarMeasurement{timestamp, first, second, third,
                                                     position_variance,
                                                     velocity_variance});
+  }
+  if (fields[1] == "lidar") {
+    return mst::to_cartesian(
+        mst::LidarMeasurement{timestamp, first, second, position_variance});
+  }
+  if (fields[1] == "ultrasonic") {
+    return mst::to_cartesian(mst::UltrasonicMeasurement{
+        timestamp, first, second, position_variance});
   }
   return {};
 }

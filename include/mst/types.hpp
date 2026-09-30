@@ -12,6 +12,8 @@ constexpr std::size_t kMaxMeasurementsPerFrame = 32U;
 enum class SensorType : std::uint8_t {
   camera,
   radar,
+  lidar,
+  ultrasonic,
 };
 
 enum class Status : std::uint8_t {
@@ -35,6 +37,20 @@ struct RadarMeasurement {
   double range_rate_mps{};
   double position_variance{};
   double velocity_variance{};
+};
+
+struct LidarMeasurement {
+  std::uint64_t timestamp_ms{};
+  double range_m{};
+  double azimuth_rad{};
+  double position_variance{};
+};
+
+struct UltrasonicMeasurement {
+  std::uint64_t timestamp_ms{};
+  double range_m{};
+  double mounting_azimuth_rad{};
+  double position_variance{};
 };
 
 struct CartesianMeasurement {

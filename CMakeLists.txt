@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(mst_core
-  src/radar_adapter.cpp
+  src/sensor_adapter.cpp
   src/kalman_track.cpp
   src/multi_object_tracker.cpp
 )
